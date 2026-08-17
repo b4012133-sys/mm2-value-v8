@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MM2 Value V8</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
+body{
+background:#070812;
+color:#fff;
+background-image:
+linear-gradient(#05061199,#050611f2),
+url("anime.jpg");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+}
+button,input{font-family:inherit}
+.app{max-width:560px;margin:auto;padding:15px 12px 100px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{font-size:23px;font-weight:900}
+.logo span{color:#70e6ff}
+.version{font-size:9px;color:#8d94a5;background:#ffffff0d;border:1px solid #ffffff12;padding:7px 10px;border-radius:20px}
+
+.page{display:none}
+.page.active{display:block}
+
+.card{
+background:#0c0f1bd9;
+border:1px solid #ffffff12;
+border-radius:24px;
+padding:17px;
+box-shadow:0 18px 50px #000b;
+backdrop-filter:blur(14px)
+}
+
+.title{font-size:28px;font-weight:900}
+.sub{font-size:11px;color:#858c9e;margin-top:4px}
+
+.searchbox{position:relative;margin-top:17px}
+.searchicon{position:absolute;left:14px;top:14px}
+.search{
+width:100%;height:50px;
+padding:0 14px 0 42px;
+border-radius:15px;
+border:1px solid #ffffff12;
+outline:none;
+background:#ffffff0d;
+color:white;
+font-size:14px
+}
+.search:focus{border-color:#70e6ff55}
+
+.results{margin-top:8px}
+.item{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:11px;
+margin:5px 0;
+border-radius:14px;
+background:#ffffff09;
+border:1px solid #ffffff0b;
+cursor:pointer
+}
+.item:active{transform:scale(.98)}
+.itemname{font-size:13px;font-weight:900}
+.itemeng{font-size:9px;color:#747b8d;margin-top:3px}
+.itemright{text-align:right}
+.value{color:#70e6ff;font-weight:900}
+.meta{font-size:8px;color:#777e90;margin-top:3px}
+
+.empty{text-align:center;padding:15px;color:#697083;font-size:11px}
+
+.listhead{
+display:flex;
+justify-content:space-between;
+margin:15px 2px 7px
+}
+.listhead b{font-size:14px}
+.listhead span{font-size:10px;color:#777e90}
+
+.selected{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px;
+margin:5px 0;
+border-radius:14px;
+background:#ffffff09
+}
+.sname{font-size:13px;font-weight:900}
+.sinfo{font-size:9px;color:#777e90;margin-top:3px}
+
+.controls{display:flex;align-items:center;gap:4px}
+.btn{
+width:29px;height:29px;
+border:0;border-radius:9px;
+background:#ffffff12;color:white;font-size:16px
+}
+.del{color:#ff7180;background:#ff526015}
+
+.total{
+margin-top:12px;
+padding:20px;
+border-radius:21px;
+text-align:center;
+background:linear-gradient(135deg,#102c36,#1b142d);
+border:1px solid #70e6ff22
+}
+.total small{font-size:9px;letter-spacing:2px;color:#858c9e}
+.total strong{display:block;font-size:36px;color:#70e6ff;margin-top:5px}
+
+.clear{
+width:100%;height:44px;margin-top:8px;
+border:0;border-radius:14px;
+background:#ffffff0c;color:#ddd;font-weight:900
+}
+
+/* TRADE */
+
+.tradegrid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+margin-top:15px
+}
+
+.side{
+min-width:0;
+padding:10px;
+border-radius:19px;
+background:#ffffff08;
+border:1px solid #ffffff0c
+}
+
+.sidename{text-align:center;font-weight:900;font-size:14px;margin-bottom:8px}
+.you{color:#70e6ff}
+.them{color:#b78cff}
+
+.tsearch{
+width:100%;height:39px;
+padding:0 9px;
+border:1px solid #ffffff0d;
+outline:none;
+border-radius:10px;
+background:#ffffff0b;
+color:#fff;
+font-size:10px
+}
+
+.tresults{max-height:140px;overflow:auto;margin-top:5px}
+
+.tresult{
+display:flex;
+justify-content:space-between;
+gap:4px;
+padding:8px;
+margin:4px 0;
+border-radius:9px;
+background:#ffffff0c;
+font-size:9px;
+cursor:pointer
+}
+.tresult b{color:#70e6ff}
+
+.tlist{min-height:65px;margin-top:7px}
+
+.titem{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:7px;
+margin:4px 0;
+border-radius:9px;
+background:#ffffff08;
+font-size:9px
+}
+
+.remove{
+border:0;background:none;color:#ff7180;font-size:14px
+}
+
+.stotal{
+text-align:center;
+font-size:14px;
+font-weight:900;
+color:#70e6ff;
+margin-top:7px
+}
+
+.verdict{
+margin-top:11px;
+padding:20px;
+text-align:center;
+border-radius:21px;
+background:#ffffff09;
+border:1px solid #ffffff0d
+}
+
+.verdict small{font-size:9px;letter-spacing:2px;color:#81889a}
+.verdict strong{display:block;font-size:29px;margin-top:5px}
+.verdict p{font-size:10px;color:#81889a}
+
+.footer{text-align:center;font-size:9px;color:#5e6576;margin-top:15px}
+.footer b{color:#a7adbc}
+
+/* NAV */
+
+.nav{
+position:fixed;
+z-index:99;
+left:50%;
+bottom:12px;
+transform:translateX(-50%);
+width:min(520px,calc(100% - 24px));
+display:flex;
+gap:6px;
+padding:7px;
+border-radius:21px;
+background:#090b14ed;
+border:1px solid #ffffff15;
+backdrop-filter:blur(18px)
+}
+
+.nav button{
+flex:1;
+height:48px;
+border:0;
+border-radius:14px;
+background:transparent;
+color:#70778a;
+font-size:10px;
+font-weight:900
+}
+.nav button.active{
+color:#70e6ff;
+background:#70e6ff12
+}
+
+@media(max-width:370px){
+.app{padding-left:8px;padding-right:8px}
+.title{font-size:24px}
+.tradegrid{gap:5px}
+.side{padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="header">
+<div class="logo">MM2 <span>VALUE</span></div>
+<div class="version">V8</div>
+</header>
+
+
+<!-- VALUE -->
+
+<section id="valuePage" class="page active">
+
+<div class="card">
+
+<div class="title">Value Checker</div>
+<div class="sub">MM2Values • поиск и подсчёт предметов</div>
+
+<div class="searchbox">
+<div class="searchicon">🔎</div>
+<input id="valueSearch"
+class="search"
+placeholder="Напиши название предмета..."
+autocomplete="off">
+</div>
+
+<div id="valueResults" class="results">
+<div class="empty">Начни вводить название</div>
+</div>
+
+</div>
+
+<div class="listhead">
+<b>Твои предметы</b>
+<span id="count">0 предметов</span>
+</div>
+
+<div id="valueList">
+<div class="empty">Пока ничего нет</div>
+</div>
+
+<div class="total">
+<small>TOTAL VALUE</small>
+<strong id="total">0</strong>
+</div>
+
+<button class="clear" onclick="clearValue()">Очистить</button>
+
+<div class="footer">Created by <b>ut23ygcz</b></div>
+
+</section>
+
+
+<!-- TRADE -->
+
+<section id="tradePage" class="page">
+
+<div class="card">
+
+<div class="title">🤝 Trade</div>
+<div class="sub">Сравни две стороны трейда</div>
+
+<div class="tradegrid">
+
+<div class="side">
+
+<div class="sidename you">ТЫ</div>
+
+<input id="mySearch"
+class="tsearch"
+placeholder="Ищи предмет..."
+autocomplete="off">
+
+<div id="myResults" class="tresults"></div>
+
+<div id="myList" class="tlist">
+<div class="empty">Пусто</div>
+</div>
+
+<div id="myTotal" class="stotal">0</div>
+
+</div>
+
+
+<div class="side">
+
+<div class="sidename them">ОН</div>
+
+<input id="hisSearch"
+class="tsearch"
+placeholder="Ищи предмет..."
+autocomplete="off">
+
+<div id="hisResults" class="tresults"></div>
+
+<div id="hisList" class="tlist">
+<div class="empty">Пусто</div>
+</div>
+
+<div id="hisTotal" class="stotal">0</div>
+
+</div>
+
+</div>
+
+
+<div class="verdict">
+
+<small>TRADE RESULT</small>
+
+<strong id="verdict">FAIR</strong>
+
+<p id="difference">Добавь предметы</p>
+
+</div>
+
+</div>
+
+<div class="footer">Created by <b>ut23ygcz</b></div>
+
+</section>
+
+</div>
+
+
+<nav class="nav">
+
+<button id="valueNav"
+class="active"
+onclick="page('value')">
+💰<br>VALUE
+</button>
+
+<button id="tradeNav"
+onclick="page('trade')">
+🤝<br>TRADE
+</button>
+
+</nav>
+
+
+<script>
+
+/*
+====================================================
+MM2VALUES DATABASE
+Проверенные значения из текущих страниц MM2Values.
+====================================================
+*/
+
+const items=[
+
+/* GODLY */
+
+["Flowerwood Gun",265,"Godly"],
+["Blizzard",265,"Godly"],
+["Snowstorm",265,"Godly"],
+["Flowerwood Knife",260,"Godly"],
+["WaterGun",240,"Godly"],
+["Snow Dagger",240,"Godly"],
+["Treat",155,"Godly"],
+["Sweet",150,"Godly"],
+["Borealis",140,"Godly"],
+["Australis",135,"Godly"],
+["Beachy",130,"Godly"],
+["Sands",130,"Godly"],
+["Bat",120,"Godly"],
+["Icecream",110,"Godly"],
+["Candy",85,"Godly"],
+["Pearlshine",85,"Godly"],
+["Pearl",80,"Godly"],
+["Heartblade",65,"Godly"],
+["Red Luger",40,"Godly"],
+["Luger",38,"Godly"],
+["Phantom",37,"Godly"],
+["Spectre",37,"Godly"],
+["Candleflame",35,"Godly"],
+["Elderwood Revolver",35,"Godly"],
+["Darkbringer",35,"Godly"],
+["Iceblaster",35,"Godly"],
+["Sugar",33,"Godly"],
+["Makeshift",33,"Godly"],
+["Lightbringer",33,"Godly"],
+["Elderwood Blade",32,"Godly"],
+["Green Luger",25,"Godly"],
+["Amerilaser",23,"Godly"],
+["Laser",23,"Godly"],
+["Hallowgun",22,"Godly"],
+["Icebeam",20,"Godly"],
+["Shark",20,"Godly"],
+["Plasmabeam",20,"Godly"],
+["Night Blade",20,"Godly"],
+["Swirlygun",18,"Godly"],
+["Iceflake",18,"Godly"],
+["Battle Axe II",18,"Godly"],
+["Pixel",18,"Godly"],
+["Ginger Luger",18,"Godly"],
+["Old Glory",17,"Godly"],
+["Blaster",17,"Godly"],
+["Plasmablade",17,"Godly"],
+["Virtual",15,"Godly"],
+["Slasher",15,"Godly"],
+["Minty",15,"Godly"],
+["Luger Cane",15,"Godly"],
+["Vampires Edge",15,"Godly"],
+["Jinglegun",15,"Godly"],
+["Cookiecane",14,"Godly"],
+["Gingermint",14,"Godly"],
+["Nebula",13,"Godly"],
+["Swirlyblade",13,"Godly"],
+["Death Shard",13,"Godly"],
+["BattleAxe",13,"Godly"],
+["Gingerblade",13,"Godly"],
+["Eternal Cane",13,"Godly"],
+["Gemstone",13,"Godly"],
+["Chill",12,"Godly"],
+["Clockwork",12,"Godly"],
+["Spider",12,"Godly"],
+
+/* ANCIENT */
+
+["Gingerscope",17700,"Ancient"],
+["Travelers Axe",8000,"Ancient"],
+["Celestial",2450,"Ancient"],
+["Vampires Axe",1350,"Ancient"],
+["Harvester",245,"Ancient"],
+["Icepiercer",165,"Ancient"],
+["Icebreaker",70,"Ancient"],
+["Batwing",45,"Ancient"],
+["Hallowscythe",32,"Ancient"],
+["Ice Wing",15,"Ancient"],
+
+/* CHROMA */
+
+["Chroma Travelers Gun",220000,"Chroma"],
+["Chroma Evergun",73000,"Chroma"],
+["Chroma Evergreen",48000,"Chroma"],
+["Chroma Constellation",27500,"Chroma"],
+["Chroma Raygun",14000,"Chroma"],
+["Chroma Icecream",1700,"Chroma"],
+["Chroma Laser",40,"Chroma"],
+["Chroma Seer",28,"Chroma"],
+
+/* VINTAGE */
+
+["Blood",8,"Vintage"],
+["Ghost",8,"Vintage"],
+["Golden",8,"Vintage"],
+["America",7,"Vintage"],
+["Phaser",5,"Vintage"],
+["Prince",5,"Vintage"],
+["Laser",5,"Vintage"],
+
+/* LEGENDARY */
+
+["Cotton Candy",12,"Legendary"],
+["Ghost Knife",8,"Legendary"],
+["JD",8,"Legendary"],
+["Eggblade",5,"Legendary"],
+["Seer",4,"Legendary"],
+["Shiny",4,"Legendary"],
+["Splitter",4,"Legendary"]
+
+];
+
+
+/*
+====================================================
+HELPERS
+====================================================
+*/
+
+function norm(s){
+return String(s)
+.toLowerCase()
+.replace(/ё/g,"е")
+.trim();
+}
+
+function findItems(text){
+
+const q=norm(text);
+
+if(!q)return[];
+
+return items.filter(x=>{
+return norm(x[0]).includes(q) ||
+norm(x[2]).includes(q);
+});
+
+}
+
+
+/*
+====================================================
+VALUE
+====================================================
+*/
+
+let inventory=[];
+
+const valueSearch=
+document.getElementById("valueSearch");
+
+valueSearch.addEventListener("input",()=>{
+
+renderResults(
+valueSearch.value,
+document.getElementById("valueResults"),
+item=>{
+addInventory(item);
+valueSearch.value="";
+}
+);
+
+});
+
+
+function renderResults(text,box,callback){
+
+box.innerHTML="";
+
+if(!text.trim()){
+
+box.innerHTML=
+'<div class="empty">Начни вводить название</div>';
+
+return;
+}
+
+const found=findItems(text);
+
+if(!found.length){
+
+box.innerHTML=
+'<div class="empty">❌ Предмет не найден</div>';
+
+return;
+}
+
+found.slice(0,12).forEach(item=>{
+
+const el=document.createElement("div");
+
+el.className="item";
+
+el.innerHTML=`
+<div>
+<div class="itemname">${item[0]}</div>
+<div class="itemeng">${item[2]}</div>
+</div>
+<div class="itemright">
+<div class="value">${item[1].toLocaleString()}</div>
+<div class="meta">Value</div>
+</div>
+`;
+
+el.onclick=()=>callback(item);
+
+box.appendChild(el);
+
+});
+
+}
+
+
+function addInventory(item){
+
+let old=inventory.find(x=>x.item===item);
+
+if(old){
+old.amount++;
+}else{
+inventory.push({item,amount:1});
+}
+
+renderInventory();
+
+}
+
+
+function renderInventory(){
+
+const box=
+document.getElementById("valueList");
+
+box.innerHTML="";
+
+let total=0;
+let count=0;
+
+inventory.forEach((obj,index)=>{
+
+total+=obj.item[1]*obj.amount;
+count+=obj.amount;
+
+const el=document.createElement("div");
+
+el.className="selected";
+
+el.innerHTML=`
+<div>
+<div class="sname">${obj.item[0]}</div>
+<div class="sinfo">${obj.item[1].toLocaleString()} × ${obj.amount}</div>
+</div>
+
+<div class="controls">
+
+<button class="btn minus">−</button>
+<b>${obj.amount}</b>
+<button class="btn plus">+</button>
+<button class="btn del">×</button>
+
+</div>
+`;
+
+el.querySelector(".minus").onclick=()=>{
+
+if(obj.amount>1){
+obj.amount--;
+}else{
+inventory.splice(index,1);
+}
+
+renderInventory();
+
+};
+
+el.querySelector(".plus").onclick=()=>{
+
+obj.amount++;
+renderInventory();
+
+};
+
+el.querySelector(".del").onclick=()=>{
+
+inventory.splice(index,1);
+renderInventory();
+
+};
+
+box.appendChild(el);
+
+});
+
+
+if(!inventory.length){
+
+box.innerHTML=
+'<div class="empty">Пока ничего нет</div>';
+
+}
+
+document.getElementById("total")
+.textContent=total.toLocaleString();
+
+document.getElementById("count")
+.textContent=count+" предметов";
+
+}
+
+
+function clearValue(){
+
+inventory=[];
+
+renderInventory();
+
+}
+
+
+/*
+====================================================
+TRADE
+====================================================
+*/
+
+let mine=[];
+let his=[];
+
+
+function setupTrade(inputId,resultId,target){
+
+const input=document.getElementById(inputId);
+const box=document.getElementById(resultId);
+
+input.addEventListener("input",()=>{
+
+box.innerHTML="";
+
+if(!input.value.trim())return;
+
+const found=findItems(input.value);
+
+if(!found.length){
+
+box.innerHTML=
+'<div class="empty">❌ Не найдено</div>';
+
+return;
+
+}
+
+found.slice(0,8).forEach(item=>{
+
+const el=document.createElement("div");
+
+el.className="tresult";
+
+el.innerHTML=`
+<span>${item[0]}</span>
+<b>${item[1].toLocaleString()}</b>
+`;
+
+el.onclick=()=>{
+
+addTrade(target,item);
+
+input.value="";
+box.innerHTML="";
+
+};
+
+box.appendChild(el);
+
+});
+
+});
+
+}
+
+
+setupTrade(
+"mySearch",
+"myResults",
+mine
+);
+
+setupTrade(
+"hisSearch",
+"hisResults",
+his
+);
+
+
+function addTrade(list,item){
+
+let old=list.find(x=>x.item===item);
+
+if(old){
+old.amount++;
+}else{
+list.push({item,amount:1});
+}
+
+renderTrade();
+
+}
+
+
+function getTradeTotal(list){
+
+return list.reduce(
+(sum,x)=>sum+x.item[1]*x.amount,
+0
+);
+
+}
+
+
+function renderTrade(){
+
+renderTradeSide(
+mine,
+document.getElementById("myList")
+);
+
+renderTradeSide(
+his,
+document.getElementById("hisList")
+);
+
+
+const a=getTradeTotal(mine);
+const b=getTradeTotal(his);
+
+document.getElementById("myTotal")
+.textContent=a.toLocaleString();
+
+document.getElementById("hisTotal")
+.textContent=b.toLocaleString();
+
+
+const verdict=
+document.getElementById("verdict");
+
+const difference=
+document.getElementById("difference");
+
+
+if(a===0 && b===0){
+
+verdict.textContent="FAIR";
+verdict.style.color="#ffd166";
+difference.textContent="Добавь предметы";
+return;
+
+}
+
+
+if(a===b){
+
+verdict.textContent="FAIR";
+verdict.style.color="#ffd166";
+difference.textContent="Разница: 0 Value";
+return;
+
+}
+
+
+if(b>a){
+
+verdict.textContent="WIN";
+verdict.style.color="#62e6a7";
+
+difference.textContent=
+"Ты получаешь +"+
+(b-a).toLocaleString()+
+" Value";
+
+return;
+
+}
+
+
+verdict.textContent="LOSE";
+verdict.style.color="#ff6574";
+
+difference.textContent=
+"Ты отдаёшь "+
+(a-b).toLocaleString()+
+" Value";
+
+}
+
+
+function renderTradeSide(list,box){
+
+box.innerHTML="";
+
+if(!list.length){
+
+box.innerHTML=
+'<div class="empty">Пусто</div>';
+
+return;
+
+}
+
+list.forEach((obj,index)=>{
+
+const el=document.createElement("div");
+
+el.className="titem";
+
+el.innerHTML=`
+<span>${obj.item[0]} ×${obj.amount}</span>
+<button class="remove">×</button>
+`;
+
+el.querySelector(".remove").onclick=()=>{
+
+if(obj.amount>1){
+obj.amount--;
+}else{
+list.splice(index,1);
+}
+
+renderTrade();
+
+};
+
+box.appendChild(el);
+
+});
+
+}
+
+
+/*
+====================================================
+PAGES
+====================================================
+*/
+
+function page(name){
+
+document
+.querySelectorAll(".page")
+.forEach(x=>x.classList.remove("active"));
+
+document
+.querySelectorAll(".nav button")
+.forEach(x=>x.classList.remove("active"));
+
+if(name==="value"){
+
+document
+.getElementById("valuePage")
+.classList.add("active");
+
+document
+.getElementById("valueNav")
+.classList.add("active");
+
+}else{
+
+document
+.getElementById("tradePage")
+.classList.add("active");
+
+document
+.getElementById("tradeNav")
+.classList.add("active");
+
+}
+
+}
+
+
+/*
+====================================================
+START
+====================================================
+*/
+
+renderInventory();
+renderTrade();
+
+</script>
+
+</body>
+  </html>
